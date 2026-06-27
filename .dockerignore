@@ -1,0 +1,32 @@
+# Git repository data
+.git
+.gitignore
+
+# Virtual environment files
+.venv/
+venv/
+ENV/
+env/
+
+# Sensitive secrets (API keys)
+.env
+.env.*
+
+# Python caches and compiler outputs
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Deployment scripts
+deploy/
+Dockerfile
+.dockerignore

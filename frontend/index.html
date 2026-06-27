@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgroSentinel Portal Skeleton</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            max-width: 600px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            line-height: 1.6;
+        }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        label {
+            display: block;
+            margin-bottom: 0.25rem;
+            font-weight: bold;
+        }
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 0.5rem;
+        }
+        button {
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+        }
+        #results-placeholder {
+            margin-top: 2rem;
+            padding: 1rem;
+            border: 1px solid #ccc;
+            background-color: #f9f9f9;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>AgroSentinel Portal</h1>
+    <p>Upload tomato plant image and GPS coordinates for analysis.</p>
+
+    <form id="diagnose-form">
+        <div class="form-group">
+            <label for="file-input">Tomato Leaf Image</label>
+            <input type="file" id="file-input" required>
+        </div>
+
+        <div class="form-group">
+            <label>GPS Coordinates</label>
+            <input type="number" id="latitude" placeholder="Latitude" step="any" required>
+            <input type="number" id="longitude" placeholder="Longitude" step="any" required>
+        </div>
+
+        <div class="form-group">
+            <label for="farmer-id">Farmer ID</label>
+            <input type="text" id="farmer-id" placeholder="FARM-00000" required>
+        </div>
+
+        <button type="submit">Submit for Analysis</button>
+    </form>
+
+    <div id="results-placeholder">
+        <h3>Results Panel</h3>
+        <div id="results-content">Awaiting submission...</div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
