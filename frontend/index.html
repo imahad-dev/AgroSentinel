@@ -3,69 +3,1689 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AgroSentinel Portal Skeleton</title>
+    <title>AgroSentinel — AI Crop Diagnostic & Insurance Platform</title>
+    <meta name="description" content="Multi-agent AI crop disease diagnosis, real-time weather & soil assessment, and automated crop insurance for smallholder tomato farmers.">
+
+    <!-- Premium Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
     <style>
-        body {
-            font-family: sans-serif;
-            max-width: 600px;
-            margin: 2rem auto;
-            padding: 0 1rem;
-            line-height: 1.6;
+        /* ═══════════════════════════════════════════════════════════════
+           DESIGN SYSTEM — Bio-Tech Agricultural Sentinel
+           Deep dark theme with organic green accents, golden warmth,
+           and crystalline glass panels.
+        ═══════════════════════════════════════════════════════════════ */
+        :root {
+            --bg-void: #030508;
+            --bg-deep: #060a10;
+            --bg-panel: rgba(12, 18, 30, 0.72);
+            --bg-panel-solid: #0c121e;
+            --bg-glass: rgba(14, 22, 38, 0.55);
+            --bg-input: rgba(8, 12, 20, 0.85);
+            --border-glass: rgba(255, 255, 255, 0.06);
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-active: rgba(16, 185, 129, 0.3);
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #475569;
+            --text-dim: #334155;
+
+            --accent: #10b981;
+            --accent-dim: #065f46;
+            --accent-glow: rgba(16, 185, 129, 0.12);
+            --accent-blue: #3b82f6;
+            --accent-blue-glow: rgba(59, 130, 246, 0.12);
+            --accent-amber: #f59e0b;
+            --accent-amber-glow: rgba(245, 158, 11, 0.10);
+            --accent-red: #ef4444;
+            --accent-purple: #8b5cf6;
+            --gold: #d4a853;
+
+            --font-display: 'Space Grotesk', system-ui, sans-serif;
+            --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+
+            --radius-sm: 10px;
+            --radius-md: 16px;
+            --radius-lg: 24px;
+            --radius-xl: 32px;
+
+            --blur: 20px;
+            --blur-heavy: 40px;
+            --shadow-glow: 0 0 60px rgba(16, 185, 129, 0.06);
+            --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--border-glass);
+            --ease: cubic-bezier(0.25, 0.8, 0.25, 1);
+            --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+            --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
         }
-        .form-group {
+
+        /* ═══════════════════ Reset ═══════════════════ */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            background: var(--bg-void);
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            line-height: 1.65;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ═══════════════════ HERO SECTION ═══════════════════ */
+        .hero {
+            position: relative;
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            background: url('/static/hero-bg.png') center/cover no-repeat;
+            transform: scale(1.1);
+            transition: transform 0.1s linear;
+            will-change: transform;
+        }
+
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(180deg,
+                    rgba(3, 5, 8, 0.3) 0%,
+                    rgba(3, 5, 8, 0.5) 40%,
+                    rgba(3, 5, 8, 0.85) 75%,
+                    var(--bg-void) 100%);
+        }
+
+        .hero-particles {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            max-width: 780px;
+            padding: 2rem;
+            animation: heroReveal 1.2s var(--ease) both;
+        }
+
+        @keyframes heroReveal {
+            from { opacity: 0; transform: translateY(40px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.45rem 1.2rem;
+            background: rgba(16, 185, 129, 0.08);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            border-radius: 40px;
+            font-family: var(--font-display);
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 1.75rem;
+        }
+
+        .hero-badge .pulse-dot {
+            width: 7px; height: 7px;
+            background: var(--accent);
+            border-radius: 50%;
+            box-shadow: 0 0 12px var(--accent);
+            animation: pulseGlow 2s infinite;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { transform: scale(0.9); opacity: 0.7; }
+            50% { transform: scale(1.3); opacity: 1; }
+        }
+
+        .hero h1 {
+            font-family: var(--font-display);
+            font-size: clamp(2.2rem, 5vw, 3.8rem);
+            font-weight: 700;
+            letter-spacing: -0.04em;
+            line-height: 1.15;
+            margin-bottom: 1.25rem;
+        }
+
+        .hero h1 .gradient-text {
+            background: linear-gradient(135deg, #f1f5f9 20%, var(--accent) 50%, var(--accent-blue) 80%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            color: var(--text-secondary);
+            font-size: clamp(0.95rem, 1.8vw, 1.15rem);
+            max-width: 560px;
+            margin: 0 auto 2.5rem;
+            font-weight: 400;
+        }
+
+        .hero-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.85rem 2rem;
+            background: linear-gradient(135deg, var(--accent-dim), var(--accent));
+            border: none;
+            border-radius: 50px;
+            color: #fff;
+            font-family: var(--font-display);
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            letter-spacing: 0.02em;
+            box-shadow: 0 4px 24px rgba(16, 185, 129, 0.25);
+            transition: all 0.3s var(--ease);
+        }
+
+        .hero-cta:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 40px rgba(16, 185, 129, 0.35);
+        }
+
+        .hero-cta svg { transition: transform 0.3s var(--ease); }
+        .hero-cta:hover svg { transform: translateX(4px); }
+
+        /* Scroll indicator */
+        .scroll-hint {
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            opacity: 0.5;
+            animation: scrollBounce 2s infinite;
+        }
+
+        .scroll-hint span {
+            font-size: 0.65rem;
+            font-family: var(--font-display);
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        @keyframes scrollBounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(8px); }
+        }
+
+        /* ═══════════════════ DIAGNOSTIC SECTION ═══════════════════ */
+        .diagnostic-section {
+            position: relative;
+            width: 100%;
+            background: var(--bg-void);
+            overflow: hidden;
+        }
+
+        .diagnostic-bg {
+            position: absolute;
+            inset: 0;
+            background: url('/static/greenhouse-bg.png') center/cover no-repeat;
+            opacity: 0.12;
+            transform: scale(1);
+            animation: slowPanZoom 32s ease-in-out infinite alternate;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .diagnostic-overlay {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 50% 30%, rgba(6, 10, 16, 0) 0%, var(--bg-void) 95%);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        @keyframes slowPanZoom {
+            0% { transform: scale(1.0) translate(0, 0); }
+            50% { transform: scale(1.1) translate(-2%, 1%); }
+            100% { transform: scale(1.0) translate(1%, -2%); }
+        }
+
+        .main-content {
+            position: relative;
+            max-width: 920px;
+            margin: 0 auto;
+            padding: 4rem 1.5rem 6rem;
+            z-index: 2;
+        }
+
+        /* Section Reveal Animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ═══════════════════ AGENT STATUS BAR ═══════════════════ */
+        .agents-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.75rem;
+            margin-bottom: 3rem;
+        }
+
+        .agent-chip {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.65rem 0.85rem;
+            background: var(--bg-glass);
+            backdrop-filter: blur(var(--blur));
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-md);
+            font-family: var(--font-display);
+            font-size: 0.72rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: all 0.3s var(--ease);
+        }
+
+        .agent-chip .dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: var(--text-dim);
+            transition: all 0.3s var(--ease);
+        }
+
+        .agent-chip.standby .dot { background: var(--accent); box-shadow: 0 0 8px var(--accent-glow); }
+        .agent-chip.standby { color: var(--text-primary); border-color: var(--border-active); }
+
+        /* ═══════════════════ GLASS CARD ═══════════════════ */
+        .glass-card {
+            background: var(--bg-glass);
+            backdrop-filter: blur(var(--blur));
+            -webkit-backdrop-filter: blur(var(--blur));
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-lg);
+            padding: 2.5rem;
+            box-shadow: var(--shadow-card);
+            position: relative;
+            overflow: hidden;
+            transition: border-color 0.3s var(--ease), box-shadow 0.3s var(--ease), transform 0.3s var(--ease);
+        }
+
+        .glass-card:hover {
+            border-color: rgba(255, 255, 255, 0.1);
+            box-shadow: var(--shadow-card), var(--shadow-glow);
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent), var(--accent-blue), transparent);
+            opacity: 0.6;
+        }
+
+        .card-section-title {
+            font-family: var(--font-display);
+            font-size: 1.15rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .card-section-title .icon-wrap {
+            width: 36px; height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            background: var(--accent-glow);
+            color: var(--accent);
+        }
+
+        /* ═══════════════════ UPLOAD ZONE ═══════════════════ */
+        .upload-label {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 0.5rem;
+        }
+
+        .upload-zone {
+            position: relative;
+            border: 2px dashed rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-md);
+            padding: 2.5rem 1.5rem;
+            text-align: center;
+            background: var(--bg-input);
+            cursor: pointer;
+            transition: all 0.35s var(--ease);
+            overflow: hidden;
+            margin-bottom: 1.75rem;
+        }
+
+        .upload-zone:hover, .upload-zone.dragover {
+            border-color: var(--accent);
+            background: rgba(16, 185, 129, 0.03);
+            box-shadow: 0 0 30px var(--accent-glow), inset 0 0 20px var(--accent-glow);
+        }
+
+        .upload-zone.has-file .upload-prompt { display: none; }
+        .upload-zone:not(.has-file) .preview-wrap { display: none; }
+
+        .upload-prompt {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .upload-icon-ring {
+            width: 64px; height: 64px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-glow), var(--accent-blue-glow));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent);
+            animation: floatGently 3s ease-in-out infinite;
+        }
+
+        @keyframes floatGently {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .upload-prompt p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .upload-prompt .hint {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        .preview-wrap {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .preview-thumb {
+            width: 80px; height: 80px;
+            border-radius: 12px;
+            object-fit: cover;
+            border: 2px solid var(--border-active);
+        }
+
+        .preview-meta {
+            text-align: left;
+        }
+
+        .preview-meta .filename {
+            font-weight: 600;
+            font-size: 0.88rem;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .preview-meta .change-btn {
+            font-size: 0.75rem;
+            color: var(--accent);
+            cursor: pointer;
+            text-decoration: underline;
+            background: none;
+            border: none;
+            font-family: inherit;
+        }
+
+        .upload-zone input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+            z-index: 1;
+        }
+
+        /* ═══════════════════ FORM FIELDS ═══════════════════ */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
             margin-bottom: 1rem;
         }
-        label {
-            display: block;
-            margin-bottom: 0.25rem;
-            font-weight: bold;
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
         }
-        input[type="text"], input[type="number"] {
+
+        .field.full { grid-column: 1 / -1; }
+
+        .field label {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .field input {
             width: 100%;
-            padding: 0.5rem;
+            padding: 0.75rem 1rem;
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            font-size: 0.9rem;
+            transition: all 0.25s var(--ease);
         }
-        button {
-            padding: 0.5rem 1rem;
-            cursor: pointer;
+
+        .field input::placeholder { color: var(--text-dim); }
+        .field input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 16px var(--accent-glow);
         }
-        #results-placeholder {
-            margin-top: 2rem;
+
+        /* ═══════════════════ SUBMIT BUTTON ═══════════════════ */
+        .btn-submit {
+            width: 100%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
             padding: 1rem;
-            border: 1px solid #ccc;
-            background-color: #f9f9f9;
+            margin-top: 0.75rem;
+            background: linear-gradient(135deg, var(--accent-dim), var(--accent));
+            border: none;
+            border-radius: var(--radius-sm);
+            color: #fff;
+            font-family: var(--font-display);
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.2);
+            transition: all 0.3s var(--ease);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-submit::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.6s var(--ease);
+        }
+
+        .btn-submit:hover:not(:disabled)::after { transform: translateX(100%); }
+
+        .btn-submit:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 32px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* ═══════════════════ LOADING PIPELINE ═══════════════════ */
+        .pipeline-section {
+            display: none;
+            margin-top: 2.5rem;
+        }
+
+        .pipeline-section.active { display: block; animation: fadeSlideUp 0.5s var(--ease) both; }
+
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .pipeline-card {
+            background: var(--bg-glass);
+            backdrop-filter: blur(var(--blur));
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-lg);
+            padding: 2.5rem;
+            text-align: center;
+            box-shadow: var(--shadow-card);
+        }
+
+        .percentage-loader {
+            margin-bottom: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .percentage-number {
+            font-family: var(--font-display);
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--accent);
+            text-shadow: 0 0 15px rgba(16, 185, 129, 0.25);
+            letter-spacing: -0.02em;
+        }
+
+        .percentage-bar-outer {
+            width: 100%;
+            max-width: 400px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .percentage-bar-inner {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent), var(--accent-blue));
+            border-radius: 10px;
+            box-shadow: 0 0 10px var(--accent-glow);
+            transition: width 0.05s linear;
+        }
+
+        .pipeline-title {
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+        }
+
+        .pipeline-desc {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            max-width: 440px;
+            margin: 0 auto 2rem;
+        }
+
+        /* Pipeline Steps Track */
+        .pipeline-track {
+            display: flex;
+            justify-content: space-between;
+            max-width: 520px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .pipeline-track::before {
+            content: '';
+            position: absolute;
+            top: 18px;
+            left: 8%; right: 8%;
+            height: 2px;
+            background: var(--border-subtle);
+        }
+
+        .pipeline-progress-bar {
+            position: absolute;
+            top: 18px;
+            left: 8%;
+            width: 0%;
+            height: 2px;
+            background: var(--accent);
+            box-shadow: 0 0 12px var(--accent-glow);
+            transition: width 1.2s var(--ease);
+        }
+
+        .pipeline-step {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            width: 25%;
+        }
+
+        .step-circle {
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            background: var(--bg-panel-solid);
+            border: 2px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-display);
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            transition: all 0.4s var(--ease);
+        }
+
+        .pipeline-step.active .step-circle {
+            border-color: var(--accent);
+            color: var(--accent);
+            box-shadow: 0 0 20px var(--accent-glow);
+            animation: stepPulse 1.5s infinite;
+        }
+
+        @keyframes stepPulse {
+            0%, 100% { box-shadow: 0 0 12px var(--accent-glow); }
+            50% { box-shadow: 0 0 24px rgba(16, 185, 129, 0.25); }
+        }
+
+        .pipeline-step.done .step-circle {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+        .step-name {
+            font-size: 0.68rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            transition: color 0.3s var(--ease);
+        }
+
+        .pipeline-step.active .step-name,
+        .pipeline-step.done .step-name { color: var(--text-secondary); }
+
+        /* ═══════════════════ ERROR CARD ═══════════════════ */
+        .error-card {
+            display: none;
+            margin-top: 2rem;
+            background: rgba(239, 68, 68, 0.06);
+            border: 1px solid rgba(239, 68, 68, 0.15);
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+            gap: 1rem;
+            align-items: flex-start;
+        }
+
+        .error-card.active { display: flex; animation: fadeSlideUp 0.4s var(--ease) both; }
+
+        .error-card .error-icon {
+            color: var(--accent-red);
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .error-card h3 {
+            font-family: var(--font-display);
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--accent-red);
+            margin-bottom: 0.25rem;
+        }
+
+        .error-card p {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        /* ═══════════════════ RESULTS SECTION ═══════════════════ */
+        .results-section {
+            display: none;
+            margin-top: 3rem;
+        }
+
+        .results-section.active { display: block; }
+
+        .results-header {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 1.75rem;
+            font-family: var(--font-display);
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .results-header .icon-wrap {
+            width: 32px; height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            background: var(--accent-glow);
+            color: var(--accent);
+        }
+
+        .results-grid {
+            display: grid;
+            gap: 1.25rem;
+        }
+
+        /* Result Cards */
+        .result-card {
+            background: var(--bg-glass);
+            backdrop-filter: blur(var(--blur));
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-md);
+            padding: 1.75rem;
+            box-shadow: var(--shadow-card);
+            transition: transform 0.3s var(--ease), border-color 0.3s var(--ease);
+            animation: cardReveal 0.5s var(--ease) both;
+            perspective: 800px;
+        }
+
+        .result-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        @keyframes cardReveal {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-card:nth-child(2) { animation-delay: 0.1s; }
+        .result-card:nth-child(3) { animation-delay: 0.2s; }
+        .result-card:nth-child(4) { animation-delay: 0.3s; }
+
+        /* Card Header */
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.25rem;
+        }
+
+        .card-header-left {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .card-icon {
+            width: 34px; height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            color: #fff;
+        }
+
+        .card-icon.vision { background: linear-gradient(135deg, #7c3aed, #a78bfa); }
+        .card-icon.env { background: linear-gradient(135deg, #0ea5e9, #38bdf8); }
+        .card-icon.advisory { background: linear-gradient(135deg, #059669, #34d399); }
+        .card-icon.claim { background: linear-gradient(135deg, #d97706, #fbbf24); }
+
+        .card-title {
+            font-family: var(--font-display);
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        /* Disease Card Specifics */
+        .disease-name {
+            font-family: var(--font-display);
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+        }
+
+        .confidence-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 0.4rem;
+        }
+
+        .confidence-track {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 1s var(--ease);
+            box-shadow: 0 0 8px currentColor;
+        }
+
+        .evidence-text {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            padding-top: 0.75rem;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        /* Env Card Specifics */
+        .env-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+
+        .env-box {
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 0.85rem;
+        }
+
+        .env-box.full { grid-column: 1 / -1; }
+
+        .env-box .lbl {
+            display: block;
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 0.3rem;
+        }
+
+        .env-box .val {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .trigger-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-family: var(--font-display);
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .trigger-badge.met {
+            background: var(--accent-amber-glow);
+            color: var(--accent-amber);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+
+        .trigger-badge.normal {
+            background: var(--accent-blue-glow);
+            color: var(--accent-blue);
+            border: 1px solid rgba(59, 130, 246, 0.15);
+        }
+
+        /* Advisory Card */
+        .advisory-text {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            line-height: 1.75;
+            white-space: pre-wrap;
+        }
+
+        .advisory-text strong { color: var(--text-primary); }
+
+        /* Claim Card */
+        .claim-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .claim-field {
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 0.85rem;
+        }
+
+        .claim-field.full { grid-column: 1 / -1; }
+
+        .claim-field .lbl {
+            display: block;
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 0.3rem;
+        }
+
+        .claim-field .val {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .claim-narrative {
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 1rem;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.65;
+        }
+
+        /* Fallback Card */
+        .fallback-card {
+            background: var(--bg-glass);
+            backdrop-filter: blur(var(--blur));
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-md);
+            padding: 2rem;
+            text-align: center;
+            color: var(--text-muted);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            animation: cardReveal 0.5s var(--ease) both;
+        }
+
+        .fallback-card svg { opacity: 0.4; }
+        .fallback-card .fb-title {
+            font-family: var(--font-display);
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+        .fallback-card .fb-desc { font-size: 0.78rem; max-width: 320px; }
+
+        /* ═══════════════════ FOOTER ═══════════════════ */
+        .footer {
+            text-align: center;
+            padding: 3rem 1.5rem;
+            color: var(--text-dim);
+            font-size: 0.72rem;
+            font-family: var(--font-display);
+            letter-spacing: 0.04em;
+        }
+
+        /* ═══════════════════ RESPONSIVE ═══════════════════ */
+        @media (max-width: 680px) {
+            .agents-bar { grid-template-columns: repeat(2, 1fr); }
+            .form-grid { grid-template-columns: 1fr; }
+            .env-grid { grid-template-columns: 1fr; }
+            .claim-grid { grid-template-columns: 1fr; }
+            .glass-card { padding: 1.75rem; }
+            .pipeline-card { padding: 1.75rem; }
+            .hero-content { padding: 1rem; }
+            .main-content { padding: 2rem 1rem 4rem; }
         }
     </style>
 </head>
 <body>
 
-    <h1>AgroSentinel Portal</h1>
-    <p>Upload tomato plant image and GPS coordinates for analysis.</p>
+    <!-- ═══════════════════ HERO ═══════════════════ -->
+    <section class="hero" id="hero">
+        <div class="hero-bg" id="hero-bg"></div>
+        <div class="hero-overlay"></div>
+        <canvas class="hero-particles" id="hero-particles"></canvas>
 
-    <form id="diagnose-form">
-        <div class="form-group">
-            <label for="file-input">Tomato Leaf Image</label>
-            <input type="file" id="file-input" required>
+        <div class="hero-content">
+            <div class="hero-badge">
+                <span class="pulse-dot"></span>
+                Multi-Agent AI Platform
+            </div>
+            <h1><span class="gradient-text">AgroSentinel</span></h1>
+            <p class="hero-subtitle">Four specialized AI agents working in concert — diagnosing crop disease, analyzing climate risk, generating treatment advisory, and drafting insurance claims in seconds.</p>
+            <a href="#diagnostic" class="hero-cta">
+                Begin Diagnostic
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </a>
         </div>
 
-        <div class="form-group">
-            <label>GPS Coordinates</label>
-            <input type="number" id="latitude" placeholder="Latitude" step="any" required>
-            <input type="number" id="longitude" placeholder="Longitude" step="any" required>
+        <div class="scroll-hint">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+            <span>Scroll</span>
+        </div>
+    </section>
+
+    <!-- ═══════════════════ DIAGNOSTIC SECTION ═══════════════════ -->
+    <section class="diagnostic-section" id="diagnostic">
+        <div class="diagnostic-bg"></div>
+        <div class="diagnostic-overlay"></div>
+        <main class="main-content">
+
+        <!-- Agent Status Bar -->
+        <div class="agents-bar reveal">
+            <div class="agent-chip standby"><span class="dot"></span> Vision Agent</div>
+            <div class="agent-chip standby"><span class="dot"></span> Conditions Agent</div>
+            <div class="agent-chip standby"><span class="dot"></span> Advisory Agent</div>
+            <div class="agent-chip standby"><span class="dot"></span> Claims Agent</div>
         </div>
 
-        <div class="form-group">
-            <label for="farmer-id">Farmer ID</label>
-            <input type="text" id="farmer-id" placeholder="FARM-00000" required>
+        <!-- Diagnostic Form Card -->
+        <div class="glass-card reveal" id="form-card">
+            <div class="card-section-title">
+                <span class="icon-wrap">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                </span>
+                Crop Diagnostic System
+            </div>
+
+            <form id="diagnose-form">
+                <label class="upload-label">Tomato Leaf Photograph</label>
+                <div class="upload-zone" id="upload-zone">
+                    <div class="upload-prompt" id="upload-prompt">
+                        <div class="upload-icon-ring">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        </div>
+                        <p>Drop leaf image here or click to browse</p>
+                        <span class="hint">Supports JPEG, PNG, WEBP (Max 5MB)</span>
+                    </div>
+                    <div class="preview-wrap" id="preview-wrap">
+                        <img src="" alt="Preview" class="preview-thumb" id="preview-thumb">
+                        <div class="preview-meta">
+                            <div class="filename" id="preview-filename"></div>
+                            <button type="button" class="change-btn" id="reset-upload">Change image</button>
+                        </div>
+                    </div>
+                    <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp" required>
+                </div>
+
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="latitude">Latitude</label>
+                        <input type="number" id="latitude" placeholder="-1.2921" step="any" min="-90" max="90" required>
+                    </div>
+                    <div class="field">
+                        <label for="longitude">Longitude</label>
+                        <input type="number" id="longitude" placeholder="36.8219" step="any" min="-180" max="180" required>
+                    </div>
+                    <div class="field full">
+                        <label for="farmer-id">Farmer ID / Insurance Policy Code</label>
+                        <input type="text" id="farmer-id" placeholder="FARM-00001" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit" id="submit-btn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    Analyse Crop &amp; Check Trigger
+                </button>
+            </form>
         </div>
 
-        <button type="submit">Submit for Analysis</button>
-    </form>
+        <!-- Pipeline Progress -->
+        <div class="pipeline-section" id="pipeline-section">
+            <div class="pipeline-card">
+                <div class="percentage-loader">
+                    <div class="percentage-number" id="percentage-num">0%</div>
+                    <div class="percentage-bar-outer">
+                        <div class="percentage-bar-inner" id="percentage-bar"></div>
+                    </div>
+                </div>
+                <div class="pipeline-title" id="pipeline-title">Deploying Diagnostic Agents</div>
+                <div class="pipeline-desc" id="pipeline-desc">Executing Vision → Conditions → Advisory → Claims pipeline. Querying weather & soil databases...</div>
 
-    <div id="results-placeholder">
-        <h3>Results Panel</h3>
-        <div id="results-content">Awaiting submission...</div>
-    </div>
+                <div class="pipeline-track">
+                    <div class="pipeline-progress-bar" id="pipeline-bar"></div>
+                    <div class="pipeline-step active" id="pstep-0">
+                        <div class="step-circle">1</div>
+                        <span class="step-name">Vision</span>
+                    </div>
+                    <div class="pipeline-step" id="pstep-1">
+                        <div class="step-circle">2</div>
+                        <span class="step-name">Climate</span>
+                    </div>
+                    <div class="pipeline-step" id="pstep-2">
+                        <div class="step-circle">3</div>
+                        <span class="step-name">Advice</span>
+                    </div>
+                    <div class="pipeline-step" id="pstep-3">
+                        <div class="step-circle">4</div>
+                        <span class="step-name">Claims</span>
+                    </div>
+                </div>
+            </div>
+        </div>
 
-    <script src="app.js"></script>
+        <!-- Error Card -->
+        <div class="error-card" id="error-card">
+            <div class="error-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </div>
+            <div>
+                <h3>Pipeline Error</h3>
+                <p id="error-message">Failed to reach the API gateway.</p>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <section class="results-section" id="results-section">
+            <div class="results-header">
+                <span class="icon-wrap">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                </span>
+                Orchestrator Output
+            </div>
+            <div class="results-grid" id="results-grid"></div>
+        </section>
+    </main>
+    </section>
+
+    <footer class="footer">
+        AgroSentinel &mdash; Multi-Agent Crop Intelligence &bull; Powered by Gemini AI
+    </footer>
+
+    <!-- ═══════════════════ SCRIPTS ═══════════════════ -->
+    <script>
+    (function() {
+        'use strict';
+
+        // ── HERO PARALLAX ──────────────────────────────────
+        const heroBg = document.getElementById('hero-bg');
+        const hero = document.getElementById('hero');
+
+        window.addEventListener('scroll', () => {
+            const scrollY = window.scrollY;
+            const heroH = hero.offsetHeight;
+            if (scrollY < heroH) {
+                const parallax = scrollY * 0.35;
+                heroBg.style.transform = `scale(1.1) translateY(${parallax}px)`;
+            }
+        }, { passive: true });
+
+        // ── HERO PARTICLE NETWORK ──────────────────────────
+        const pCanvas = document.getElementById('hero-particles');
+        const pCtx = pCanvas.getContext('2d');
+        let pW, pH;
+
+        function resizeParticleCanvas() {
+            pW = pCanvas.width = window.innerWidth;
+            pH = pCanvas.height = window.innerHeight;
+        }
+        resizeParticleCanvas();
+        window.addEventListener('resize', resizeParticleCanvas);
+
+        const nodes = [];
+        const NODE_COUNT = 60;
+        const CONNECT_DIST = 140;
+
+        for (let i = 0; i < NODE_COUNT; i++) {
+            nodes.push({
+                x: Math.random() * pW,
+                y: Math.random() * pH,
+                vx: (Math.random() - 0.5) * 0.5,
+                vy: (Math.random() - 0.5) * 0.5,
+                r: Math.random() * 2.5 + 1,
+                color: Math.random() > 0.5
+                    ? 'rgba(16, 185, 129, 0.18)'
+                    : 'rgba(59, 130, 246, 0.14)',
+            });
+        }
+
+        let mouseX = -1000, mouseY = -1000;
+        hero.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+        });
+
+        function drawParticles() {
+            pCtx.clearRect(0, 0, pW, pH);
+
+            // Connections
+            for (let i = 0; i < nodes.length; i++) {
+                for (let j = i + 1; j < nodes.length; j++) {
+                    const dx = nodes[i].x - nodes[j].x;
+                    const dy = nodes[i].y - nodes[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < CONNECT_DIST) {
+                        const alpha = (1 - dist / CONNECT_DIST) * 0.12;
+                        pCtx.strokeStyle = `rgba(16, 185, 129, ${alpha})`;
+                        pCtx.lineWidth = 1;
+                        pCtx.beginPath();
+                        pCtx.moveTo(nodes[i].x, nodes[i].y);
+                        pCtx.lineTo(nodes[j].x, nodes[j].y);
+                        pCtx.stroke();
+                    }
+                }
+            }
+
+            // Mouse interactions
+            for (const n of nodes) {
+                const dmx = n.x - mouseX;
+                const dmy = n.y - mouseY;
+                const mouseDist = Math.sqrt(dmx * dmx + dmy * dmy);
+                if (mouseDist < 180) {
+                    const alpha = (1 - mouseDist / 180) * 0.2;
+                    pCtx.strokeStyle = `rgba(59, 130, 246, ${alpha})`;
+                    pCtx.lineWidth = 1.5;
+                    pCtx.beginPath();
+                    pCtx.moveTo(n.x, n.y);
+                    pCtx.lineTo(mouseX, mouseY);
+                    pCtx.stroke();
+                }
+            }
+
+            // Nodes
+            for (const n of nodes) {
+                n.x += n.vx;
+                n.y += n.vy;
+                if (n.x < 0 || n.x > pW) n.vx *= -1;
+                if (n.y < 0 || n.y > pH) n.vy *= -1;
+
+                pCtx.beginPath();
+                pCtx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+                pCtx.fillStyle = n.color;
+                pCtx.fill();
+            }
+
+            requestAnimationFrame(drawParticles);
+        }
+        drawParticles();
+
+        // ── SCROLL REVEAL ──────────────────────────────────
+        const revealEls = document.querySelectorAll('.reveal');
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.12 });
+
+        revealEls.forEach((el) => revealObserver.observe(el));
+
+        // ── UPLOAD HANDLING ────────────────────────────────
+        const fileInput = document.getElementById('file-input');
+        const uploadZone = document.getElementById('upload-zone');
+        const previewThumb = document.getElementById('preview-thumb');
+        const previewFilename = document.getElementById('preview-filename');
+        const uploadPrompt = document.getElementById('upload-prompt');
+        const resetBtn = document.getElementById('reset-upload');
+
+        ['dragenter', 'dragover'].forEach(ev => {
+            uploadZone.addEventListener(ev, (e) => {
+                e.preventDefault();
+                uploadZone.classList.add('dragover');
+            }, false);
+        });
+
+        ['dragleave', 'drop'].forEach(ev => {
+            uploadZone.addEventListener(ev, (e) => {
+                e.preventDefault();
+                uploadZone.classList.remove('dragover');
+            }, false);
+        });
+
+        uploadZone.addEventListener('drop', (e) => {
+            const files = e.dataTransfer.files;
+            if (files.length) {
+                fileInput.files = files;
+                showPreview(files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length) showPreview(e.target.files[0]);
+        });
+
+        function showPreview(file) {
+            if (!file.type.startsWith('image/')) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                previewThumb.src = e.target.result;
+                previewFilename.textContent = file.name;
+                uploadZone.classList.add('has-file');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        resetBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            fileInput.value = '';
+            previewThumb.src = '';
+            previewFilename.textContent = '';
+            uploadZone.classList.remove('has-file');
+        });
+
+        // ── PIPELINE STEPPER ───────────────────────────────
+        const API_URL = '/api/diagnose';
+        const DISEASE_MAP = {
+            'early_blight': 'Early Blight',
+            'late_blight': 'Late Blight',
+            'tylcv': 'Tomato Yellow Leaf Curl Virus',
+            'healthy': 'Healthy',
+            'unclear': 'Unclear — Retake Photo'
+        };
+
+        const STEP_INFO = [
+            { title: 'Analyzing Crop Image', desc: 'Vision Agent running deep neural classification on leaf morphology...' },
+            { title: 'Querying Climate Databases', desc: 'Conditions Agent fetching real-time weather and soil moisture data...' },
+            { title: 'Generating Treatment Advisory', desc: 'Advisory Agent synthesizing plain-language guidance for your region...' },
+            { title: 'Evaluating Insurance Eligibility', desc: 'Claims Agent assessing climatic thresholds and drafting narrative...' },
+        ];
+
+        const form = document.getElementById('diagnose-form');
+        const pipelineSection = document.getElementById('pipeline-section');
+        const errorCard = document.getElementById('error-card');
+        const errorMsg = document.getElementById('error-message');
+        const resultsSection = document.getElementById('results-section');
+        const resultsGrid = document.getElementById('results-grid');
+
+        let stepInterval;
+        let percentInterval;
+
+        function startStepper() {
+            let step = 0;
+            const update = () => {
+                document.querySelectorAll('.pipeline-step').forEach((el, i) => {
+                    el.className = 'pipeline-step';
+                    if (i < step) el.classList.add('done');
+                    else if (i === step) el.classList.add('active');
+                });
+                document.getElementById('pipeline-title').textContent = STEP_INFO[step].title;
+                document.getElementById('pipeline-desc').textContent = STEP_INFO[step].desc;
+                document.getElementById('pipeline-bar').style.width = `${(step / 3) * 84}%`;
+            };
+            update();
+            stepInterval = setInterval(() => {
+                if (step < 3) { step++; update(); }
+            }, 3500);
+
+            // 1-100% Loader simulation
+            const numEl = document.getElementById('percentage-num');
+            const barEl = document.getElementById('percentage-bar');
+            let progress = 0;
+            numEl.textContent = '0%';
+            barEl.style.width = '0%';
+
+            percentInterval = setInterval(() => {
+                if (progress < 99) {
+                    let increment = 0;
+                    if (progress < 40) {
+                        increment = Math.random() * 2 + 1.5;
+                    } else if (progress < 75) {
+                        increment = Math.random() * 0.8 + 0.3;
+                    } else if (progress < 95) {
+                        increment = Math.random() * 0.3 + 0.1;
+                    } else {
+                        increment = 0.05;
+                    }
+                    progress = Math.min(99, progress + increment);
+                    numEl.textContent = `${Math.floor(progress)}%`;
+                    barEl.style.width = `${progress}%`;
+                }
+            }, 60);
+        }
+
+        function stopStepper(callback) {
+            clearInterval(stepInterval);
+            clearInterval(percentInterval);
+            const numEl = document.getElementById('percentage-num');
+            const barEl = document.getElementById('percentage-bar');
+            numEl.textContent = '100%';
+            barEl.style.width = '100%';
+            setTimeout(callback, 500);
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            errorCard.classList.remove('active');
+            resultsSection.classList.remove('active');
+
+            const file = fileInput.files[0];
+            const lat = parseFloat(document.getElementById('latitude').value || '-1.2921');
+            const lon = parseFloat(document.getElementById('longitude').value || '36.8219');
+            const farmerId = document.getElementById('farmer-id').value.trim();
+
+            if (!file) return;
+
+            pipelineSection.classList.add('active');
+            form.querySelectorAll('input, button').forEach(el => el.disabled = true);
+            startStepper();
+
+            const fd = new FormData();
+            fd.append('image', file);
+            fd.append('latitude', lat);
+            fd.append('longitude', lon);
+            fd.append('farmer_id', farmerId);
+
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 60000);
+
+            try {
+                const resp = await fetch(API_URL, { 
+                    method: 'POST', 
+                    body: fd,
+                    signal: controller.signal
+                });
+
+                clearTimeout(timeoutId);
+
+                if (!resp.ok) {
+                    let detail = `HTTP ${resp.status}`;
+                    try { const j = await resp.json(); if (j.detail) detail = j.detail; } catch(_) {}
+                    throw new Error(detail);
+                }
+
+                const payload = await resp.json();
+                if (payload.status === 'success' && payload.data) {
+                    stopStepper(() => {
+                        pipelineSection.classList.remove('active');
+                        form.querySelectorAll('input, button').forEach(el => el.disabled = false);
+                        renderResults(payload.data);
+                    });
+                } else {
+                    throw new Error('Invalid response format from API gateway.');
+                }
+            } catch (err) {
+                clearTimeout(timeoutId);
+                console.error(err);
+                let errMsg = err.message || 'Network error reaching backend.';
+                if (err.name === 'AbortError') {
+                    errMsg = 'Request timed out. The multi-agent pipeline did not respond within 60 seconds.';
+                }
+                stopStepper(() => {
+                    pipelineSection.classList.remove('active');
+                    form.querySelectorAll('input, button').forEach(el => el.disabled = false);
+                    errorMsg.textContent = errMsg;
+                    errorCard.classList.add('active');
+                });
+            }
+        });
+
+        // ── RENDER RESULTS ─────────────────────────────────
+        function renderResults(data) {
+            resultsGrid.innerHTML = '';
+
+            // Card 1: Vision Report
+            const dr = data.disease_report;
+            const name = DISEASE_MAP[dr.disease] || dr.disease;
+            const conf = Math.round((dr.confidence || 0) * 100);
+            let barColor = 'var(--accent-red)';
+            if (dr.disease === 'healthy') barColor = 'var(--accent)';
+            else if (conf < 70) barColor = 'var(--accent-amber)';
+
+            appendCard(`
+                <div class="card-header">
+                    <div class="card-header-left">
+                        <div class="card-icon vision"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg></div>
+                        <span class="card-title">Vision Report</span>
+                    </div>
+                </div>
+                <div class="disease-name">${esc(name)}</div>
+                <div class="confidence-row"><span>Confidence</span><span>${conf}%</span></div>
+                <div class="confidence-track"><div class="confidence-fill" style="width:${conf}%; background:${barColor}; color:${barColor};"></div></div>
+                <div class="evidence-text">${esc(dr.visual_evidence || 'No anomalies detected.')}</div>
+            `);
+
+            // Card 2: Environmental Metrics
+            const er = data.environmental_report;
+            if (er) {
+                const triggerMet = er.trigger_met;
+                const badgeClass = triggerMet ? 'trigger-badge met' : 'trigger-badge normal';
+                const badgeText = triggerMet ? '⚠ Threshold Met' : '✓ Standard';
+
+                appendCard(`
+                    <div class="card-header">
+                        <div class="card-header-left">
+                            <div class="card-icon env"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg></div>
+                            <span class="card-title">Environmental Metrics</span>
+                        </div>
+                        <span class="${badgeClass}">${badgeText}</span>
+                    </div>
+                    <div class="env-grid">
+                        <div class="env-box">
+                            <span class="lbl">Weather</span>
+                            <span class="val">${esc(er.weather_summary)}</span>
+                        </div>
+                        <div class="env-box">
+                            <span class="lbl">Soil & Sub-surface</span>
+                            <span class="val">${esc(er.soil_summary)}</span>
+                        </div>
+                        <div class="env-box full">
+                            <span class="lbl">Insurance Trigger</span>
+                            <span class="val">${esc(er.trigger_reason || 'Evaluated against policy thresholds.')}</span>
+                        </div>
+                    </div>
+                `);
+            } else {
+                appendFallback('Environmental Report Skipped', 'Healthy or unclear crops bypass climate database scanning.');
+            }
+
+            // Card 3: Advisory
+            const rawAdvice = data.advisory ? data.advisory.plain_language_treatment : '';
+            const fmtAdvice = esc(rawAdvice || 'No advisory generated.')
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\n/g, '<br>');
+
+            appendCard(`
+                <div class="card-header">
+                    <div class="card-header-left">
+                        <div class="card-icon advisory"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5z"/></svg></div>
+                        <span class="card-title">Extension Officer Advisory</span>
+                    </div>
+                </div>
+                <div class="advisory-text">${fmtAdvice}</div>
+            `);
+
+            // Card 4: Insurance Claim
+            const cl = data.insurance_claim;
+            if (cl) {
+                appendCard(`
+                    <div class="card-header">
+                        <div class="card-header-left">
+                            <div class="card-icon claim"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+                            <span class="card-title">Crop Insurance Division</span>
+                        </div>
+                        <span class="trigger-badge met">Draft — Pending</span>
+                    </div>
+                    <div class="claim-grid">
+                        <div class="claim-field">
+                            <span class="lbl">Claim Reference</span>
+                            <span class="val">${esc(cl.claim_id || '—')}</span>
+                        </div>
+                        <div class="claim-field">
+                            <span class="lbl">Indexed Hazard</span>
+                            <span class="val" style="color:var(--accent-amber);font-weight:600;">${esc(DISEASE_MAP[cl.disease] || cl.disease)}</span>
+                        </div>
+                        <div class="claim-field">
+                            <span class="lbl">Policyholder</span>
+                            <span class="val">${esc(cl.farmer_id || '—')}</span>
+                        </div>
+                        <div class="claim-field full">
+                            <span class="lbl">Trigger Source</span>
+                            <span class="val">${esc(cl.trigger_reason)}</span>
+                        </div>
+                    </div>
+                    <div class="claim-narrative">${esc(cl.claim_narrative || 'Generating narrative...')}</div>
+                `);
+            } else {
+                appendFallback('No Insurance Claim Triggered', 'Conditions did not exceed policy thresholds or crop is healthy.');
+            }
+
+            resultsSection.classList.add('active');
+
+            // Smooth scroll to results
+            setTimeout(() => {
+                resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 200);
+        }
+
+        function appendCard(html) {
+            const card = document.createElement('div');
+            card.className = 'result-card';
+            card.innerHTML = html;
+            resultsGrid.appendChild(card);
+
+            // 3D tilt micro-interaction
+            card.addEventListener('mousemove', (e) => {
+                const r = card.getBoundingClientRect();
+                const x = (e.clientX - r.left) / r.width - 0.5;
+                const y = (e.clientY - r.top) / r.height - 0.5;
+                card.style.transform = `perspective(800px) rotateX(${-y * 6}deg) rotateY(${x * 6}deg) translateY(-2px)`;
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = '';
+            });
+        }
+
+        function appendFallback(title, desc) {
+            const card = document.createElement('div');
+            card.className = 'fallback-card';
+            card.innerHTML = `
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <div class="fb-title">${esc(title)}</div>
+                <div class="fb-desc">${esc(desc)}</div>
+            `;
+            resultsGrid.appendChild(card);
+        }
+
+        function esc(text) {
+            if (!text) return '';
+            const d = document.createElement('div');
+            d.textContent = text;
+            return d.innerHTML;
+        }
+
+
+    })();
+    </script>
 </body>
 </html>

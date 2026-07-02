@@ -196,4 +196,4 @@ class VisionAgent:
             dict matching the structured output schema:
                 disease, confidence, visual_evidence.
         """
-        return await diagnose(image_bytes, content_type)
+        return await diagnose(image_bytes=image_bytes, mime_type=content_type)

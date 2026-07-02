@@ -1,102 +1,131 @@
 """
 AgroSentinel - Orchestrator Agent
 
-This module coordinates the multi-agent workflow using Google Agent Development Kit (ADK).
-Instead of plain function calls, it utilizes ADK's agent orchestration classes 
-(e.g., SequentialAgent, LlmAgent, or custom Orchestration loops) to manage and pass 
-context between specialized agents.
+Coordinates the multi-agent diagnostic workflow using deterministic Python
+control flow. Each specialist agent (Vision, Conditions, Advisory, Claims)
+is called sequentially with explicit if/else branching based on diagnosis
+results and trigger conditions.
 
-Workflow:
-1. Initialize specialist agents (Vision, Conditions, Advisory, Claims).
-2. Execute Vision Agent to get diagnosis and confidence.
-3. Execute Conditions Agent to get environmental risk and metrics.
-4. Execute Advisory Agent to construct treatment guidelines.
-5. Execute Claims Agent to draft an insurance claim if confidence and risk thresholds are crossed.
+No LLM-driven orchestration — all routing decisions are plain Python.
 """
 
-import os
 import logging
-from pathlib import Path
 
-from google.adk.agents import LlmAgent, SequentialAgent
+from agents.vision_agent import VisionAgent
+from agents.conditions_agent import ConditionsAgent
+from agents.advisory_agent import AdvisoryAgent
+from agents.claims_agent import ClaimsAgent
 
 logger = logging.getLogger(__name__)
 
 
 class Orchestrator:
     """
-    Main Orchestrator Agent that manages the workflow of diagnosing disease,
-    gathering weather/soil reports, compiling advisory text, and drafting claims.
+    Deterministic pipeline coordinator. Routes data between four specialist
+    agents based on the Vision Agent's diagnosis and the Conditions Agent's
+    trigger flag. Contains zero threshold logic of its own.
     """
 
     def __init__(self):
-        self.prompt_path = Path(__file__).parent / "prompts" / "orchestrator.md"
-        self.system_instruction = self._load_prompt()
-        logger.info("Orchestrator Agent initialized.")
+        self.vision_agent = VisionAgent()
+        self.conditions_agent = ConditionsAgent()
+        self.advisory_agent = AdvisoryAgent()
+        self.claims_agent = ClaimsAgent()
+        logger.info("Orchestrator initialized.")
 
-        # Initialize the ADK Agent coordinates
-        # self.adk_orchestrator = SequentialAgent(agents=[...])
-
-    def _load_prompt(self) -> str:
+    async def execute_workflow(
+        self,
+        image_bytes: bytes,
+        content_type: str,
+        latitude: float,
+        longitude: float,
+        farmer_id: str,
+    ) -> dict:
         """
-        Loads the system prompt from the corresponding markdown file.
-        """
-        if not self.prompt_path.exists():
-            logger.error(f"Prompt file not found at {self.prompt_path}")
-            return "You are the Orchestrator coordinating agricultural disease diagnoses."
-        
-        with open(self.prompt_path, "r", encoding="utf-8") as f:
-            return f.read()
-
-    async def execute_workflow(self, image_bytes: bytes, content_type: str, latitude: float, longitude: float) -> dict:
-        """
-        Executes the sequential multi-agent logic.
+        Executes the sequential multi-agent pipeline.
 
         Args:
-            image_bytes (bytes): Validated crop image payload.
-            content_type (str): MIME type of the crop image.
-            latitude (float): Validated GPS latitude.
-            longitude (float): Validated GPS longitude.
+            image_bytes: Validated crop image payload.
+            content_type: MIME type of the crop image.
+            latitude: Validated GPS latitude.
+            longitude: Validated GPS longitude.
+            farmer_id: Unique policyholder/farmer ID.
 
         Returns:
-            dict: Structured result containing:
-                  - diagnosis (str)
-                  - confidence (float)
-                  - weather (dict)
-                  - soil (dict)
-                  - advisory_text (str)
-                  - insurance_claim_draft (dict or None)
+            dict with keys: disease_report, environmental_report,
+            advisory, insurance_claim.
         """
-        logger.info(f"Starting orchestration workflow for location: ({latitude}, {longitude})")
+        logger.info("Starting orchestration workflow for location: (%s, %s)", latitude, longitude)
 
-        # 1. Invoke Vision Agent (image diagnosis)
-        # vision_response = await self.vision_agent.run(image_bytes, content_type)
+        # 1. Vision Agent — always runs
+        diagnosis_report = await self.vision_agent.analyze_image(
+            image_bytes=image_bytes,
+            content_type=content_type,
+        )
+        disease_raw = diagnosis_report.get("disease")
+        if disease_raw is not None:
+            disease = str(disease_raw).strip().lower()
+        else:
+            disease = "unclear"
 
-        # 2. Invoke Conditions Agent (weather and soil query)
-        # conditions_response = await self.conditions_agent.run(latitude, longitude)
+        SUPPORTED_DISEASES = {"early_blight", "late_blight", "tylcv", "healthy", "unclear"}
+        if disease not in SUPPORTED_DISEASES:
+            logger.warning("Unrecognized disease label '%s', falling back to 'unclear'", disease)
+            disease = "unclear"
 
-        # 3. Invoke Advisory Agent (treatment recommendations)
-        # advisory_response = await self.advisory_agent.run(vision_response, conditions_response)
+        # 2. Branch: healthy/unclear → skip Conditions and Claims entirely
+        if disease in ("healthy", "unclear"):
+            advisory_result = await self.advisory_agent.generate_advice(
+                diagnosis_report=diagnosis_report,
+                conditions_report={},
+            )
+            return {
+                "disease_report": {
+                    "disease": diagnosis_report.get("disease"),
+                    "confidence": diagnosis_report.get("confidence"),
+                    "visual_evidence": diagnosis_report.get("visual_evidence"),
+                },
+                "environmental_report": None,
+                "advisory": {
+                    "plain_language_treatment": advisory_result.get("plain_language_treatment"),
+                },
+                "insurance_claim": None,
+            }
 
-        # 4. Invoke Claims Agent (gated insurance claim creation)
-        # claim_response = await self.claims_agent.run(vision_response, conditions_response)
+        # 3. Diseased path → Conditions Agent (uses existing MCP session)
+        conditions_report = await self.conditions_agent.fetch_environmental_risk(
+            disease_type=disease,
+            vision_confidence=diagnosis_report.get("confidence", 0.0),
+            latitude=latitude,
+            longitude=longitude,
+        )
 
-        # Dummy return value representing the orchestrated pipeline output schema
+        # 4. Advisory Agent — with real conditions summary
+        advisory_result = await self.advisory_agent.generate_advice(
+            diagnosis_report=diagnosis_report,
+            conditions_report=conditions_report,
+        )
+
+        # 5. Claims Agent — only if Conditions Agent decided trigger_met=True
+        insurance_claim = None
+        if conditions_report.get("trigger_met") is True:
+            insurance_claim = await self.claims_agent.draft_claim(
+                farmer_id=farmer_id,
+                latitude=latitude,
+                longitude=longitude,
+                diagnosis_report=diagnosis_report,
+                conditions_report=conditions_report,
+            )
+
         return {
             "disease_report": {
-                "diagnosis": "Healthy / Placeholder",
-                "confidence": 0.95,
-                "symptoms": ["Green leaves", "No spots"],
+                "disease": diagnosis_report.get("disease"),
+                "confidence": diagnosis_report.get("confidence"),
+                "visual_evidence": diagnosis_report.get("visual_evidence"),
             },
-            "environmental_report": {
-                "temperature_c": 24.5,
-                "relative_humidity_pct": 65.0,
-                "soil_moisture_m3_m3": 0.28,
-                "soil_temperature_c": 22.0,
-                "environmental_risk_score": 0.35,
-            },
+            "environmental_report": conditions_report,
             "advisory": {
-                "plain_language_treatment": "No diseases found. Continue standard watering patterns.",
+                "plain_language_treatment": advisory_result.get("plain_language_treatment"),
             },
-            "insurance_claim": None
+            "insurance_claim": insurance_claim,
         }
